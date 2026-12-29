@@ -1,0 +1,101 @@
+{
+  "config": {
+    "objects": 1000,
+    "seed": 42,
+    "threshold": 0.95,
+    "mc_samples_per_decision": 2000,
+    "note": "Simulated objects from the agent's own prior; physical proof needs printer + calipers."
+  },
+  "strategies": {
+    "photos_only": {
+      "objects": 1000,
+      "printed": 1000,
+      "declined": 0,
+      "fit_rate_printed": 0.061,
+      "fit_rate_wilson95": [
+        0.0478,
+        0.0776
+      ],
+      "overall_success_rate": 0.061,
+      "mean_measurements": 0.0,
+      "mean_predicted_probability": 0.0668
+    },
+    "random": {
+      "objects": 1000,
+      "printed": 1000,
+      "declined": 0,
+      "fit_rate_printed": 0.997,
+      "fit_rate_wilson95": [
+        0.9912,
+        0.999
+      ],
+      "overall_success_rate": 0.997,
+      "mean_measurements": 4.51,
+      "mean_predicted_probability": 0.9945
+    },
+    "largest_range": {
+      "objects": 1000,
+      "printed": 1000,
+      "declined": 0,
+      "fit_rate_printed": 0.997,
+      "fit_rate_wilson95": [
+        0.9912,
+        0.999
+      ],
+      "overall_success_rate": 0.997,
+      "mean_measurements": 4.0,
+      "mean_predicted_probability": 0.9886
+    },
+    "measure_all": {
+      "objects": 1000,
+      "printed": 1000,
+      "declined": 0,
+      "fit_rate_printed": 1.0,
+      "fit_rate_wilson95": [
+        0.9962,
+        1.0
+      ],
+      "overall_success_rate": 1.0,
+      "mean_measurements": 5.0,
+      "mean_predicted_probability": 1.0
+    },
+    "voi": {
+      "objects": 1000,
+      "printed": 1000,
+      "declined": 0,
+      "fit_rate_printed": 0.982,
+      "fit_rate_wilson95": [
+        0.9717,
+        0.9886
+      ],
+      "overall_success_rate": 0.982,
+      "mean_measurements": 3.009,
+      "mean_predicted_probability": 0.9769
+    }
+  },
+  "voi_calibration_bins": [
+    {
+      "predicted_range": [
+        0.9,
+        0.95
+      ],
+      "count": 10,
+      "mean_predicted": 0.9479,
+      "actual_fit_rate": 1.0
+    },
+    {
+      "predicted_range": [
+        0.95,
+        1.0
+      ],
+      "count": 990,
+      "mean_predicted": 0.9772,
+      "actual_fit_rate": 0.9818
+    }
+  ],
+  "kill_test": {
+    "criterion": "VOI >=25% fewer measurements than random, fit rate within 2 points of random",
+    "measurements_saved_vs_random": 0.3328,
+    "passed": true
+  }
+}
