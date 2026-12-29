@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitProof AI — Measure Less. Fit With Confidence.</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --canvas:#F6F8FB;--ink:#16233B;--muted:#5B6B85;--line:#DFE7F2;--card:#FFFFFF;
+    --cobalt:#1D4ED8;--teal:#0D9488;--emerald:#059669;--marigold:#D97706;
+    --vermilion:#DC2626;--sky:#0284C7;--amber-soft:#FEF3C7;--teal-soft:#CCFBF1;
+    --display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+    --body:"Inter","Segoe UI",system-ui,-apple-system,Roboto,"Noto Nastaliq Urdu","Noto Sans Arabic","Microsoft YaHei",sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  }
+  body{font-family:var(--body);color:var(--ink);min-height:100vh;padding:18px 16px 36px;
+    background:
+      radial-gradient(820px 420px at 6% -8%,#DBEAFE 0%,transparent 60%),
+      radial-gradient(760px 420px at 98% -4%,#CCFBF1 0%,transparent 55%),
+      radial-gradient(680px 460px at 50% 118%,#FEF3C7 0%,transparent 55%),
+      var(--canvas)}
+  .wrap{max-width:1400px;margin:0 auto}
+  /* ---------- top bar ---------- */
+  .topbar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;
+    background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:20px;
+    padding:14px 18px;box-shadow:0 10px 28px rgba(22,35,59,.08)}
+  .brand{display:flex;align-items:center;gap:14px;min-width:280px}
+  .logo{width:54px;height:54px;border-radius:15px;display:grid;place-items:center;color:#fff;flex:none;
+    background:linear-gradient(135deg,var(--cobalt),var(--sky) 55%,var(--teal));
+    box-shadow:0 10px 22px rgba(29,78,216,.35);font-size:27px;font-weight:800;font-family:var(--display)}
+  h1{font-family:var(--display);font-size:28px;letter-spacing:.2px;line-height:1.05}
+  h1 .grad{background:linear-gradient(90deg,var(--cobalt),var(--sky),var(--teal));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .slogan{font-weight:800;color:var(--teal);font-size:14.5px;margin-top:2px}
+  .tagline{color:var(--muted);font-size:13px;margin-top:1px;max-width:520px;line-height:1.45}
+  .workflow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:1;justify-content:center}
+  .wpill{display:flex;align-items:center;gap:6px;background:#EFF6FF;border:1px solid var(--line);
+    border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;color:var(--muted);
+    transition:all .4s ease;white-space:nowrap}
+  .wpill .n{width:18px;height:18px;border-radius:50%;background:#CBD5E1;color:#fff;display:grid;
+    place-items:center;font-size:11px;font-weight:800;flex:none}
+  .wpill.active{background:var(--cobalt);border-color:var(--cobalt);color:#fff;
+    box-shadow:0 8px 18px rgba(29,78,216,.35);transform:translateY(-2px)}
+  .wpill.active .n{background:#fff;color:var(--cobalt)}
+  .wpill.done{background:#ECFDF5;border-color:#A7F3D0;color:#065F46}
+  .wpill.done .n{background:var(--emerald)}
+  .warrow{color:#94A3B8;font-weight:800}
+  [dir=rtl] .warrow{transform:scaleX(-1)}
+  .langbox{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);
+    border-radius:14px;padding:8px 12px}
+  .langbox label{font-size:13px;color:var(--muted);font-weight:600}
+  select{font:inherit;font-weight:700;color:var(--ink);border:1px solid var(--line);
+    border-radius:10px;padding:7px 10px;background:#fff;cursor:pointer}
+  /* ---------- 3-column workbench ---------- */
+  .bench{display:grid;grid-template-columns:340px 1fr 360px;gap:16px;align-items:start;margin-top:16px}
+  @media(max-width:1120px){.bench{grid-template-columns:1fr 1fr}}
+  @media(max-width:760px){.bench{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:17px;
+    box-shadow:0 12px 30px rgba(22,35,59,.08);margin-bottom:16px}
+  .card h2{font-family:var(--display);font-size:17px;margin-bottom:3px}
+  .card .sub{color:var(--muted);font-size:13px;margin-bottom:13px;line-height:1.5}
+  /* dimension cards */
+  .dim{border:1px solid var(--line);border-radius:15px;padding:11px 13px;margin-bottom:10px;background:#FCFDFF;
+    transition:all .35s ease}
+  .dim.best{border-color:var(--marigold);box-shadow:0 0 0 3px rgba(217,119,6,.22);background:#FFFBEB;
+    animation:pulse 1.8s ease-in-out infinite}
+  .dim.measured{border-color:var(--emerald);background:#ECFDF5}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(217,119,6,.18)}50%{box-shadow:0 0 0 6px rgba(217,119,6,.30)}}
+  .dim-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .dim-name{font-weight:700;font-size:14px}
+  .badge{font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
+  .badge.photo{background:#DBEAFE;color:var(--cobalt)}
+  .badge.measured{background:#D1FAE5;color:#065F46}
+  .badge.best{background:var(--amber-soft);color:#92400E}
+  .gauss{display:block;width:100%;height:38px;margin:5px 0 2px}
+  .range-txt{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;
+    font-family:var(--mono)}
+  .range-txt b{color:var(--ink)}
+  input[type=range]{width:100%;accent-color:var(--cobalt);height:24px;cursor:pointer}
+  input[type=range]:disabled{opacity:.4;cursor:not-allowed}
+  .thresh{display:flex;align-items:center;gap:12px;margin-top:4px}
+  .thresh b{font-family:var(--mono);font-size:16px;color:var(--cobalt);min-width:50px;text-align:center}
+  /* center stage */
+  .stage{position:relative;overflow:hidden;
+    background:linear-gradient(165deg,#EFF6FF 0%,#FFFFFF 55%,#F0FDF9 100%)}
+  .stage .scan{position:absolute;inset-inline:0;top:0;height:3px;pointer-events:none;
+    background:linear-gradient(90deg,transparent,var(--sky),transparent);
+    animation:scan 4.5s ease-in-out infinite}
+  @keyframes scan{0%,100%{transform:translateY(6px);opacity:.25}50%{transform:translateY(300px);opacity:.8}}
+  .stage-svg{display:flex;justify-content:center;padding:4px 0}
+  .stage-svg svg{max-width:100%;height:auto}
+  .outcomes{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:8px}
+  .opill{display:flex;align-items:center;gap:8px;border-radius:999px;padding:8px 15px;
+    font-weight:800;font-size:13.5px;border:1.5px solid}
+  .opill .dot{width:11px;height:11px;border-radius:50%;flex:none}
+  .opill.clean{background:#ECFDF5;border-color:#6EE7B7;color:#065F46}.opill.clean .dot{background:var(--emerald)}
+  .opill.tight{background:#FFFBEB;border-color:#FCD34D;color:#92400E}.opill.tight .dot{background:var(--marigold)}
+  .opill.collide{background:#FEF2F2;border-color:#FCA5A5;color:#991B1B}.opill.collide .dot{background:var(--vermilion)}
+  .opill b{font-family:var(--mono)}
+  .verdict{margin:14px auto 2px;max-width:560px;border-radius:14px;padding:11px 15px;text-align:center;
+    font-weight:700;font-size:15px;line-height:1.5;background:#EFF6FF;border:1px solid #BFDBFE}
+  .verdict.good{background:#ECFDF5;border-color:#6EE7B7;color:#064E3B}
+  .verdict.bad{background:#FEF2F2;border-color:#FCA5A5;color:#7F1D1D}
+  .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;justify-content:center}
+  button{font:inherit;font-weight:800;border:none;border-radius:13px;padding:12px 18px;cursor:pointer;
+    color:#fff;transition:transform .15s ease,box-shadow .15s ease;box-shadow:0 8px 18px rgba(22,35,59,.18)}
+  button:hover{transform:translateY(-2px)}button:active{transform:none}
+  button:disabled{opacity:.42;cursor:not-allowed;transform:none}
+  .b-sim{background:linear-gradient(135deg,var(--cobalt),var(--sky))}
+  .b-measure{background:linear-gradient(135deg,#B45309,var(--marigold))}
+  .b-print{background:linear-gradient(135deg,var(--teal),var(--emerald))}
+  .b-new{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  /* right rail: gauge */
+  .gauge-wrap{text-align:center;position:relative}
+  .gauge-num{font-family:var(--display);font-size:50px;font-weight:800;line-height:1;margin-top:-66px}
+  .gauge-lbl{color:var(--muted);font-size:13px;font-weight:600;margin-top:5px}
+  .upside{display:none;margin:10px auto 0;width:fit-content;background:var(--teal-soft);color:#115E59;
+    border:1.5px dashed var(--teal);border-radius:999px;padding:6px 14px;font-weight:800;font-size:13px}
+  .upside b{font-family:var(--mono)}
+  .next-card{border:2px dashed var(--marigold);background:#FFFBEB;border-radius:16px;
+    padding:14px;margin-top:14px;text-align:center}
+  .next-card .cap{font-size:11.5px;font-weight:800;letter-spacing:.7px;color:#92400E;text-transform:uppercase}
+  .next-card .what{font-family:var(--display);font-size:21px;font-weight:800;margin:4px 0}
+  .next-card .why{color:var(--muted);font-size:13.5px;line-height:1.55}
+  /* histogram + tornado */
+  .hist-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11.5px;font-weight:700;color:var(--muted);
+    margin-top:7px;justify-content:center}
+  .hist-legend span{display:flex;align-items:center;gap:5px}
+  .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+  .tor-row{display:grid;grid-template-columns:118px 1fr 58px;gap:9px;align-items:center;margin:7px 0;font-size:12.5px}
+  .tor-name{font-weight:700;line-height:1.3}
+  .tor-track{position:relative;height:17px;background:#EEF2F7;border-radius:6px;overflow:hidden}
+  .tor-track::before{content:"";position:absolute;inset-inline-start:50%;top:0;bottom:0;width:1.5px;background:#CBD5E1}
+  .tor-fill{position:absolute;top:2px;bottom:2px;border-radius:5px;width:0;
+    transition:all .8s cubic-bezier(.22,1,.36,1)}
+  .tor-val{font-family:var(--mono);font-weight:800;color:var(--cobalt);text-align:end}
+  [dir=rtl] .tor-val{text-align:left}
+  .log{list-style:none;font-size:13.5px;line-height:1.55}
+  .log li{padding:8px 11px;border-inline-start:4px solid var(--cobalt);background:#F8FAFC;
+    border-radius:8px;margin-bottom:7px;animation:pop .35s ease}
+  .log li.ok{border-color:var(--emerald)}.log li.warn{border-color:var(--marigold)}
+  .log li.fail{border-color:var(--vermilion)}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:6px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">✓</div>
+      <div>
+        <h1>FitProof <span class="grad">AI</span></h1>
+        <div class="slogan" data-i18n="slogan"></div>
+        <div class="tagline" data-i18n="tagline"></div>
+      </div>
+    </div>
+    <div class="workflow" id="workflow">
+      <span class="wpill" data-step="0"><span class="n">1</span><span data-i18n="step1"></span></span><span class="warrow">›</span>
+      <span class="wpill" data-step="1"><span class="n">2</span><span data-i18n="step2"></span></span><span class="warrow">›</span>
+      <span class="wpill" data-step="2"><span class="n">3</span><span data-i18n="step3"></span></span><span class="warrow">›</span>
+      <span class="wpill" data-step="3"><span class="n">4</span><span data-i18n="step4"></span></span><span class="warrow">›</span>
+      <span class="wpill" data-step="4"><span class="n">5</span><span data-i18n="step5"></span></span>
+    </div>
+    <div class="langbox">
+      <label for="lang" data-i18n="language"></label>
+      <select id="lang">
+        <option value="en">English</option>
+        <option value="ur">اردو</option>
+        <option value="ar">العربية</option>
+        <option value="zh">中文</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="bench">
+    <!-- LEFT: dimension range cards -->
+    <div>
+      <div class="card">
+        <h2 data-i18n="dimsTitle"></h2>
+        <div class="sub" data-i18n="dimsSub"></div>
+        <div id="dims"></div>
+        <div class="thresh">
+          <label for="threshold" style="font-weight:700;font-size:14px" data-i18n="threshold"></label>
+          <input type="range" id="threshold" min="70" max="99" step="1" value="95">
+          <b id="thresholdVal">95%</b>
+        </div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="torTitle"></h2>
+        <div class="sub" data-i18n="torSub"></div>
+        <div id="tornado"></div>
+      </div>
+    </div>
+
+    <!-- CENTER: stage -->
+    <div>
+      <div class="card stage">
+        <div class="scan"></div>
+        <div class="stage-svg" aria-hidden="true">
+          <svg width="560" height="320" viewBox="0 0 560 320" role="img">
+            <defs>
+              <linearGradient id="shelfG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#FBBF24"/><stop offset="1" stop-color="#D97706"/></linearGradient>
+              <linearGradient id="pipeG" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#60A5FA"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient>
+              <linearGradient id="clipG" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#38BDF8"/><stop offset="1" stop-color="#0D9488"/></linearGradient>
+              <radialGradient id="haloG"><stop offset="0" stop-color="#F59E0B" stop-opacity=".38"/>
+                <stop offset="1" stop-color="#F59E0B" stop-opacity="0"/></radialGradient>
+            </defs>
+            <!-- amber uncertainty halo -->
+            <ellipse id="halo" cx="185" cy="185" rx="128" ry="112" fill="url(#haloG)"/>
+            <ellipse cx="185" cy="185" rx="104" ry="90" fill="none" stroke="#D97706" stroke-width="2"
+                     stroke-dasharray="7 7" opacity=".75"/>
+            <!-- shelf (isometric slab + lip) -->
+            <polygon points="300,64 520,64 548,92 328,92" fill="#FDE68A"/>
+            <polygon points="328,92 548,92 548,116 328,116" fill="url(#shelfG)"/>
+            <polygon points="300,64 328,92 328,116 300,88" fill="#B45309"/>
+            <polygon points="520,64 548,92 548,168 520,140" fill="#D97706"/>
+            <polygon points="300,64 520,64 520,140 300,140" fill="#F59E0B" opacity=".28"/>
+            <text x="425" y="52" text-anchor="middle" font-size="14" font-weight="800" fill="#92400E"
+                  font-family="Space Grotesk,Segoe UI,sans-serif" letter-spacing="2">SHELF</text>
+            <!-- clip arm + hook -->
+            <polygon points="238,150 492,150 492,172 238,172" fill="url(#clipG)"/>
+            <polygon points="492,150 520,140 520,236 492,246" fill="#0D9488"/>
+            <polygon points="492,224 520,214 520,236 492,246" fill="#059669"/>
+            <!-- pipe -->
+            <circle cx="185" cy="185" r="72" fill="none" stroke="url(#pipeG)" stroke-width="24"/>
+            <circle cx="185" cy="185" r="47" fill="#BFDBFE"/>
+            <circle cx="185" cy="185" r="47" fill="none" stroke="#93C5FD" stroke-width="2"/>
+            <path d="M 130 140 A 72 72 0 0 1 215 118" fill="none" stroke="#DBEAFE" stroke-width="7"
+                  stroke-linecap="round" opacity=".9"/>
+            <!-- clip ring over pipe -->
+            <path d="M 113 185 A 72 72 0 0 1 257 185" fill="none" stroke="url(#clipG)" stroke-width="17"
+                  stroke-linecap="round"/>
+            <text x="185" y="191" text-anchor="middle" font-size="15" font-weight="800" fill="#16233B"
+                  font-family="Space Grotesk,Segoe UI,sans-serif" letter-spacing="2">PIPE</text>
+            <!-- teal caliper callout -->
+            <g id="caliper" stroke="#0D9488" stroke-width="3" fill="none" stroke-linecap="round">
+              <path d="M 96 282 L 274 282"/>
+              <path d="M 96 268 L 96 296"/><path d="M 274 268 L 274 296"/>
+              <path d="M 96 282 l 14 -6 M 96 282 l 14 6"/>
+              <path d="M 274 282 l -14 -6 M 274 282 l -14 6"/>
+            </g>
+            <rect x="140" y="292" width="92" height="22" rx="11" fill="#0D9488"/>
+            <text id="caliperTxt" x="186" y="307" text-anchor="middle" font-size="12.5" font-weight="800"
+                  fill="#FFFFFF" font-family="JetBrains Mono,Consolas,monospace">28–36 mm</text>
+          </svg>
+        </div>
+        <div class="outcomes" id="outcomes">
+          <span class="opill clean"><span class="dot"></span><span data-i18n="clean"></span>&nbsp;<b id="oClean">—</b></span>
+          <span class="opill tight"><span class="dot"></span><span data-i18n="tight"></span>&nbsp;<b id="oTight">—</b></span>
+          <span class="opill collide"><span class="dot"></span><span data-i18n="collide"></span>&nbsp;<b id="oCollide">—</b></span>
+        </div>
+        <div class="verdict" id="verdict"></div>
+        <div class="btns">
+          <button class="b-sim" id="btnSim" data-i18n="btnSim"></button>
+          <button class="b-measure" id="btnMeasure" data-i18n="btnMeasure"></button>
+          <button class="b-print" id="btnPrint" data-i18n="btnPrint"></button>
+          <button class="b-new" id="btnNew" data-i18n="btnNew"></button>
+        </div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="logTitle"></h2>
+        <div class="sub" data-i18n="logSub"></div>
+        <ul class="log" id="log"></ul>
+      </div>
+    </div>
+
+    <!-- RIGHT: gauge + measure-one + histogram -->
+    <div>
+      <div class="card">
+        <div class="gauge-wrap">
+          <svg width="300" height="164" viewBox="0 0 300 164">
+            <defs><linearGradient id="gg" x1="0" x2="1">
+              <stop offset="0" stop-color="#DC2626"/><stop offset=".55" stop-color="#D97706"/>
+              <stop offset="1" stop-color="#059669"/></linearGradient></defs>
+            <path d="M 28 150 A 122 122 0 0 1 272 150" fill="none" stroke="#E2E8F0"
+                  stroke-width="21" stroke-linecap="round"/>
+            <!-- ghost arc: projected probability after recommended measurement -->
+            <path id="ghostArc" d="M 28 150 A 122 122 0 0 1 272 150" fill="none" stroke="#0D9488"
+                  stroke-width="21" stroke-linecap="round" stroke-dasharray="3 9" opacity="0"
+                  style="transition:opacity .6s ease"/>
+            <path id="gaugeArc" d="M 28 150 A 122 122 0 0 1 272 150" fill="none" stroke="url(#gg)"
+                  stroke-width="21" stroke-linecap="round" stroke-dasharray="383" stroke-dashoffset="383"
+                  style="transition:stroke-dashoffset 1.05s cubic-bezier(.22,1,.36,1)"/>
+          </svg>
+          <div class="gauge-num" id="gaugeNum">—</div>
+          <div class="gauge-lbl" data-i18n="gaugeLbl"></div>
+          <div class="upside" id="upside"></div>
+        </div>
+        <div class="next-card" id="nextCard">
+          <div class="cap" data-i18n="nextCap"></div>
+          <div class="what" id="nextWhat">—</div>
+          <div class="why" id="nextWhy"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="histTitle"></h2>
+        <div class="sub" data-i18n="histSub"></div>
+        <div id="histogram"></div>
+        <div class="hist-legend">
+          <span><i class="sw" style="background:#DC2626"></i><span data-i18n="collide"></span></span>
+          <span><i class="sw" style="background:#D97706"></i><span data-i18n="tight"></span></span>
+          <span><i class="sw" style="background:#059669"></i><span data-i18n="clean"></span></span>
+          <span><i class="sw" style="background:transparent;border:2px dashed #94A3B8"></i><span data-i18n="prevRun"></span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer data-i18n="footer"></footer>
+</div>
+
+<script>
+"use strict";
+/* FitProof AI — JS mirror of the Python core (fitproof/engine.py).
+   Same clip model, same slack windows, same Monte Carlo + VOI method. */
+const CONSTRAINTS = {
+  pipe_diameter:     {offset:0.5, lo:0.0, hi:1.4},
+  shelf_thickness:   {offset:0.5, lo:0.0, hi:1.4},
+  shelf_lip_height:  {offset:2.0, lo:0.5, hi:4.0},
+  pipe_shelf_gap:    {offset:6.0, lo:4.0, hi:9.0}
+};
+const DIM_DEFS = [
+  {name:"pipe_diameter",       low:28,    high:36,    unit:"mm", tol:0.05,  slider:[24,40,0.1],   fmt:v=>v.toFixed(1)+" mm"},
+  {name:"shelf_thickness",     low:16,    high:24,    unit:"mm", tol:0.05,  slider:[12,28,0.1],   fmt:v=>v.toFixed(1)+" mm"},
+  {name:"shelf_lip_height",    low:9,     high:13,    unit:"mm", tol:0.05,  slider:[6,16,0.1],    fmt:v=>v.toFixed(1)+" mm"},
+  {name:"pipe_shelf_gap",      low:3,     high:7,     unit:"mm", tol:0.05,  slider:[1,10,0.1],    fmt:v=>v.toFixed(1)+" mm"},
+  {name:"printer_scale_error", low:-0.015,high:0.015, unit:"%",  tol:0.001, slider:[-0.03,0.03,0.001], fmt:v=>(v*100).toFixed(2)+"%"}
+];
+const NAMES = DIM_DEFS.map(d=>d.name);
+const MC = 6000, ARC = 383; /* semicircle length pi*122 */
+
+const I18N = {
+en:{slogan:"Measure less. Fit with confidence.",
+tagline:"The agent that makes a part to fit a real object — and knows which measurement it is still missing.",
+language:"Language",step1:"Photo ranges",step2:"Simulate 6,000 worlds",step3:"Pick one measurement",
+step4:"Measure only that",step5:"Print with proof",
+dimsTitle:"Uncertain dimensions",dimsSub:"Every photo dimension is a range — the curve shows what the agent believes. Drag to move the estimate.",
+threshold:"Print threshold",torTitle:"Sensitivity tornado",
+torSub:"How much each measurement lifts fit chance. Longest bar = measure that one.",
+gaugeLbl:"predicted fit probability",nextCap:"Measure one thing",
+clean:"Fits clean",tight:"Fits tight",collide:"Collides",
+histTitle:"Clearance across 6,000 worlds",
+histSub:"Worst slack margin in each simulated world. Right of zero fits; the dashed curve is the previous run.",
+prevRun:"previous run",
+upside:(g,a)=>`↗ after measuring: <b>${a}</b> (+${g})`,
+btnSim:"▶ Simulate",btnMeasure:"📏 Measure it",btnPrint:"🖨 Print & check",btnNew:"↺ New object",
+logTitle:"Agent log",logSub:"What the agent decided, and why.",
+footer:"FitProof AI · Monte Carlo + value of information · Simulation under stated priors — physical proof needs a printer and calipers. Built by Ahmad Faraz Khan.",
+photo:"📷 photo range",measured:"measured ✓",best:"🎯 measure this",
+range:"range",estimate:"est.",
+dims:{pipe_diameter:"Pipe diameter",shelf_thickness:"Shelf thickness",shelf_lip_height:"Shelf lip height",
+pipe_shelf_gap:"Pipe–shelf gap",printer_scale_error:"Printer scale error"},
+verdictStart:"Press Simulate: the agent tests thousands of possible objects before asking you for anything.",
+verdictLow:p=>`Only ${p} fit chance from photos. Do not print yet — one good measurement changes everything.`,
+verdictMid:p=>`${p} fit chance. Better, but still below your threshold. Measure the highlighted dimension.`,
+verdictGood:p=>`${p} fit chance — at or above your threshold. Print it.`,
+nextNone:"—",nextWhyStart:"Run the simulation first. The dashed teal arc will show where one measurement takes you.",
+nextWhy:(g,a)=>`Measuring this lifts expected fit chance by ${g} (to about ${a}). Every other measurement helps less.`,
+nextDone:"Nothing left to measure",nextDoneWhy:"All dimensions are measured. The remaining risk is the printer itself.",
+logNew:"New hidden object generated. The agent sees only photo ranges.",
+logSim:(p,n)=>`Simulated ${n} possible objects → predicted fit probability ${p}.`,
+logAsk:(name,g)=>`Agent asks for ONE measurement: ${name} (expected gain ${g}).`,
+logMeasured:(name,v)=>`You measured ${name} = ${v}. Its range collapsed; uncertainty shrank.`,
+logPrintOk:p=>`Printed and checked against the real object: IT FITS ✓ (predicted ${p}).`,
+logPrintFail:p=>`Printed and checked: DOES NOT FIT ✗ (predicted ${p}). The prediction was honest about the risk.`,
+logDecline:p=>`Agent declines to print at ${p} — below a coin flip. Measure first.`},
+ur:{slogan:"کم ناپیں، اعتماد سے فٹ کریں۔",
+tagline:"وہ ایجنٹ جو اصل چیز کے مطابق پرزہ بناتا ہے — اور جانتا ہے کہ کون سا ناپ ابھی باقی ہے۔",
+language:"زبان",step1:"تصویری حدیں",step2:"چھ ہزار امکانات",step3:"ایک ناپ چنیں",
+step4:"صرف وہی ناپیں",step5:"ثبوت کے ساتھ چھاپیں",
+dimsTitle:"غیر یقینی ناپ",dimsSub:"تصویر کا ہر ناپ ایک حد ہے، منحنی خط ایجنٹ کا اندازہ دکھاتا ہے۔ سلائیڈر سے اندازہ بدلیں۔",
+threshold:"چھپائی کی حد",torTitle:"حساسیت کا چارٹ",
+torSub:"ہر ناپ فٹ کا امکان کتنا بڑھاتا ہے۔ سب سے لمبی پٹی والا ناپ لیں۔",
+gaugeLbl:"فٹ ہونے کا متوقع امکان",nextCap:"صرف ایک چیز ناپیں",
+clean:"صاف فٹ",tight:"تنگ فٹ",collide:"ٹکراؤ",
+histTitle:"چھ ہزار امکانات میں فاصلہ",
+histSub:"ہر آزمائش میں سب سے کم بچت۔ صفر سے دائیں فٹ ہے، نقطہ دار خط پچھلی آزمائش ہے۔",
+prevRun:"پچھلی آزمائش",
+upside:(g,a)=>`↗ ناپنے کے بعد: <b>${a}</b> (+${g})`,
+btnSim:"▶ آزمائش چلائیں",btnMeasure:"📏 ناپ لیں",btnPrint:"🖨 چھاپ کر جانچیں",btnNew:"↺ نئی چیز",
+logTitle:"ایجنٹ کا ریکارڈ",logSub:"ایجنٹ نے کیا فیصلہ کیا اور کیوں۔",
+footer:"FitProof AI · مونٹی کارلو اور ناپ کی قدر · یہ آزمائش مفروضوں پر ہے، اصل ثبوت کے لیے پرنٹر اور کیلیپر چاہیے۔ بنانے والے: احمد فراز خان۔",
+photo:"📷 تصویری حد",measured:"ناپ لیا ✓",best:"🎯 یہ ناپیں",
+range:"حد",estimate:"اندازہ",
+dims:{pipe_diameter:"پائپ کا قطر",shelf_thickness:"شیلف کی موٹائی",shelf_lip_height:"شیلف کے کنارے کی اونچائی",
+pipe_shelf_gap:"پائپ اور شیلف کا فاصلہ",printer_scale_error:"پرنٹر کی ناپ کی غلطی"},
+verdictStart:"آزمائش دبائیں: ایجنٹ آپ سے کچھ مانگنے سے پہلے ہزاروں ممکنہ چیزیں آزماتا ہے۔",
+verdictLow:p=>`تصویروں سے فٹ کا امکان صرف ${p} ہے۔ ابھی نہ چھاپیں، ایک اچھا ناپ سب بدل دے گا۔`,
+verdictMid:p=>`فٹ کا امکان ${p} ہے۔ بہتر ہے مگر آپ کی حد سے نیچے ہے۔ نمایاں ناپ لے لیں۔`,
+verdictGood:p=>`فٹ کا امکان ${p} ہے، آپ کی حد پر یا اس سے اوپر۔ چھاپ دیں۔`,
+nextNone:"—",nextWhyStart:"پہلے آزمائش چلائیں۔ نقطہ دار خط دکھائے گا کہ ایک ناپ کہاں لے جائے گا۔",
+nextWhy:(g,a)=>`یہ ناپ لینے سے متوقع امکان ${g} بڑھے گا، تقریباً ${a} تک۔ باقی ہر ناپ اس سے کم فائدہ دے گا۔`,
+nextDone:"ناپنے کو کچھ باقی نہیں",nextDoneWhy:"تمام ناپ لیے جا چکے ہیں۔ باقی خطرہ صرف پرنٹر کا ہے۔",
+logNew:"نئی پوشیدہ چیز بن گئی۔ ایجنٹ کو صرف تصویری حدیں نظر آتی ہیں۔",
+logSim:(p,n)=>`${n} ممکنہ چیزیں آزمائیں، فٹ کا متوقع امکان ${p} نکلا۔`,
+logAsk:(name,g)=>`ایجنٹ صرف ایک ناپ مانگتا ہے: ${name}، متوقع فائدہ ${g}۔`,
+logMeasured:(name,v)=>`آپ نے ناپا: ${name} = ${v}۔ اس کی حد سکڑ گئی، غیر یقینی کم ہوئی۔`,
+logPrintOk:p=>`چھاپ کر اصل چیز سے جانچا: فٹ ہو گیا ✓، پیش گوئی ${p} تھی۔`,
+logPrintFail:p=>`چھاپ کر جانچا: فٹ نہیں ہوا ✗، پیش گوئی ${p} تھی۔ خطرہ پہلے سے بتایا گیا تھا۔`,
+logDecline:p=>`ایجنٹ ${p} پر چھاپنے سے انکار کرتا ہے۔ پہلے ناپ لیں۔`},
+ar:{slogan:"قِس أقل. ولائم بثقة.",
+tagline:"الوكيل الذي يصنع قطعة تناسب شيئًا حقيقيًا — ويعرف القياس الذي ما زال ينقصه.",
+language:"اللغة",step1:"نطاقات الصور",step2:"محاكاة ٦٠٠٠ عالم",step3:"اختيار قياس واحد",
+step4:"قياس ذلك فقط",step5:"الطباعة مع الدليل",
+dimsTitle:"الأبعاد غير المؤكدة",dimsSub:"كل بُعد من الصورة نطاق، والمنحنى يوضح اعتقاد الوكيل. حرّك المنزلق لتغيير التقدير.",
+threshold:"حد الطباعة",torTitle:"مخطط الحساسية",
+torSub:"كم يرفع كل قياس احتمال الملاءمة. الشريط الأطول هو القياس المطلوب.",
+gaugeLbl:"احتمال الملاءمة المتوقع",nextCap:"قِس شيئًا واحدًا",
+clean:"يناسب تمامًا",tight:"يناسب بصعوبة",collide:"يصطدم",
+histTitle:"الخلوص عبر ٦٠٠٠ عالم",
+histSub:"أضيق هامش في كل عالم مُحاكى. يمين الصفر يناسب، والمنحنى المتقطع هو التشغيل السابق.",
+prevRun:"التشغيل السابق",
+upside:(g,a)=>`↗ بعد القياس: <b>${a}</b> (+${g})`,
+btnSim:"▶ تشغيل المحاكاة",btnMeasure:"📏 قياسه",btnPrint:"🖨 الطباعة والفحص",btnNew:"↺ شيء جديد",
+logTitle:"سجل الوكيل",logSub:"ما قرره الوكيل ولماذا.",
+footer:"FitProof AI · مونتي كارلو وقيمة المعلومات · محاكاة بافتراضات معلنة، والدليل المادي يحتاج طابعة وفرجارًا. بناه أحمد فراز خان.",
+photo:"📷 نطاق الصورة",measured:"تم القياس ✓",best:"🎯 قِس هذا",
+range:"النطاق",estimate:"التقدير",
+dims:{pipe_diameter:"قطر الأنبوب",shelf_thickness:"سماكة الرف",shelf_lip_height:"ارتفاع حافة الرف",
+pipe_shelf_gap:"المسافة بين الأنبوب والرف",printer_scale_error:"خطأ مقياس الطابعة"},
+verdictStart:"اضغط المحاكاة: الوكيل يختبر آلاف الأشياء الممكنة قبل أن يطلب منك شيئًا.",
+verdictLow:p=>`احتمال الملاءمة من الصور ${p} فقط. لا تطبع بعد، قياس واحد جيد يغيّر كل شيء.`,
+verdictMid:p=>`احتمال الملاءمة ${p}. أفضل لكنه دون حدّك. قِس البُعد المميّز.`,
+verdictGood:p=>`احتمال الملاءمة ${p}، عند حدّك أو فوقه. اطبع.`,
+nextNone:"—",nextWhyStart:"شغّل المحاكاة أولًا. القوس المتقطع سيوضح أين يأخذك قياس واحد.",
+nextWhy:(g,a)=>`قياس هذا يرفع الاحتمال المتوقع بمقدار ${g} إلى نحو ${a}. كل قياس آخر يفيد أقل.`,
+nextDone:"لم يبقَ ما يُقاس",nextDoneWhy:"تم قياس كل الأبعاد. الخطر الباقي هو الطابعة نفسها.",
+logNew:"تم إنشاء شيء مخفي جديد. الوكيل يرى نطاقات الصور فقط.",
+logSim:(p,n)=>`تمت محاكاة ${n} شيء ممكن، احتمال الملاءمة المتوقع ${p}.`,
+logAsk:(name,g)=>`الوكيل يطلب قياسًا واحدًا: ${name}، الفائدة المتوقعة ${g}.`,
+logMeasured:(name,v)=>`قستَ ${name} = ${v}. تقلّص نطاقه وقلّ عدم اليقين.`,
+logPrintOk:p=>`طُبع وفُحص على الشيء الحقيقي: يناسب ✓، والتوقع كان ${p}.`,
+logPrintFail:p=>`طُبع وفُحص: لا يناسب ✗، والتوقع كان ${p}. الخطر كان معلنًا مسبقًا.`,
+logDecline:p=>`الوكيل يرفض الطباعة عند ${p}. قِس أولًا.`},
+zh:{slogan:"少测量，自信合身。",
+tagline:"能为真实物体制作合身零件的智能体——它知道自己还缺哪一个测量值。",
+language:"语言",step1:"照片范围",step2:"模拟 6,000 个世界",step3:"选一个测量",
+step4:"只测那一个",step5:"带着证据打印",
+dimsTitle:"不确定的尺寸",dimsSub:"照片中的每个尺寸都是一个范围，曲线显示智能体的信念。拖动滑杆改变估计。",
+threshold:"打印阈值",torTitle:"敏感度龙卷风图",
+torSub:"每个测量能把合身概率提升多少。最长的条就是要测的那一个。",
+gaugeLbl:"预测合身概率",nextCap:"只测一件事",
+clean:"干净合身",tight:"勉强合身",collide:"碰撞",
+histTitle:"6,000 个世界的间隙",
+histSub:"每个模拟世界中最差的余量。零的右侧表示合身；虚线是上一次运行。",
+prevRun:"上一次运行",
+upside:(g,a)=>`↗ 测量后：<b>${a}</b>（+${g}）`,
+btnSim:"▶ 开始模拟",btnMeasure:"📏 测量它",btnPrint:"🖨 打印并检查",btnNew:"↺ 新物体",
+logTitle:"智能体日志",logSub:"智能体做了什么决定，以及原因。",
+footer:"FitProof AI · 蒙特卡洛 + 信息价值 · 这是基于明示假设的模拟，实物证明需要打印机和卡尺。作者：Ahmad Faraz Khan。",
+photo:"📷 照片范围",measured:"已测量 ✓",best:"🎯 测这个",
+range:"范围",estimate:"估计",
+dims:{pipe_diameter:"管道直径",shelf_thickness:"搁板厚度",shelf_lip_height:"搁板边缘高度",
+pipe_shelf_gap:"管道与搁板间距",printer_scale_error:"打印机比例误差"},
+verdictStart:"点击模拟：智能体在向你索要任何测量之前，先测试数千个可能的物体。",
+verdictLow:p=>`仅凭照片，合身概率只有 ${p}。先不要打印——一次好的测量会改变一切。`,
+verdictMid:p=>`合身概率 ${p}。有所改善，但仍低于你的阈值。请测量高亮的尺寸。`,
+verdictGood:p=>`合身概率 ${p}，达到或超过你的阈值。可以打印。`,
+nextNone:"—",nextWhyStart:"请先运行模拟。虚线弧将显示一次测量能把你带到哪里。",
+nextWhy:(g,a)=>`测量它可使预期合身概率提高 ${g}（约至 ${a}）。其他任何测量的帮助都更小。`,
+nextDone:"没有需要测量的了",nextDoneWhy:"所有尺寸都已测量。剩余风险只来自打印机本身。",
+logNew:"已生成新的隐藏物体。智能体只能看到照片范围。",
+logSim:(p,n)=>`模拟了 ${n} 个可能的物体 → 预测合身概率 ${p}。`,
+logAsk:(name,g)=>`智能体只要求一个测量：${name}（预期收益 ${g}）。`,
+logMeasured:(name,v)=>`你测量了 ${name} = ${v}。它的范围缩小，不确定性降低。`,
+logPrintOk:p=>`已打印并与真实物体核对：合身 ✓（预测 ${p}）。`,
+logPrintFail:p=>`已打印并核对：不合身 ✗（预测 ${p}）。风险事先已如实说明。`,
+logDecline:p=>`智能体拒绝在 ${p} 时打印。先测量。`}
+};
+
+let lang = localStorage.getItem("fitproof-lang") || "en";
+if(!I18N[lang]) lang = "en";
+let knowledge, truth, lastResult = null, askedCount = 0, prevHist = null;
+
+const $ = id => document.getElementById(id);
+const t = () => I18N[lang];
+const pct = x => (x*100).toFixed(1)+"%";
+const mid = d => (d.low+d.high)/2;
+
+function gauss(){ let u=0,v=0; while(!u)u=Math.random(); while(!v)v=Math.random();
+  return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+function sampleWorlds(n){
+  const worlds = {};
+  for(const name of NAMES){
+    const d = knowledge[name], sigma = Math.max((d.high-d.low)/4, 1e-9);
+    const arr = new Float64Array(n);
+    for(let i=0;i<n;i++) arr[i] = Math.min(d.high, Math.max(d.low, mid(d)+gauss()*sigma));
+    worlds[name] = arr;
+  }
+  return worlds;
+}
+/* margin per world: worst normalised distance to a slack bound.
+   >0 fits, 0..0.18 fits tight, <0 collides / too loose. */
+function margins(estimates, worlds, n){
+  const out = new Float64Array(n);
+  for(let i=0;i<n;i++){
+    const estErr = Array.isArray(estimates.printer_scale_error)
+      ? estimates.printer_scale_error[i] : estimates.printer_scale_error;
+    const scale = (1+worlds.printer_scale_error[i])/(1+estErr);
+    let m = (3.0*scale - 2.7)/1.4;
+    for(const name in CONSTRAINTS){
+      const c = CONSTRAINTS[name];
+      const est = Array.isArray(estimates[name]) ? estimates[name][i] : estimates[name];
+      const slack = (est + c.offset)*scale - worlds[name][i];
+      m = Math.min(m, (slack-c.lo)/(c.hi-c.lo), (c.hi-slack)/(c.hi-c.lo));
+    }
+    out[i] = m;
+  }
+  return out;
+}
+const fitRate = ms => { let s=0; for(const m of ms) if(m>=0) s++; return s/ms.length; };
+
+function simulate(){
+  const worlds = sampleWorlds(MC);
+  const base = {}; for(const n of NAMES) base[n] = mid(knowledge[n]);
+  const baseMargins = margins(base, worlds, MC);
+  const current = fitRate(baseMargins);
+  let clean=0, tight=0, collide=0;
+  for(const m of baseMargins){ if(m<0) collide++; else if(m<0.18) tight++; else clean++; }
+  const options = [];
+  for(const name of NAMES){
+    const d = knowledge[name]; if(d.measured) continue;
+    const estimates = Object.assign({}, base);
+    const revealed = new Float64Array(MC);
+    for(let i=0;i<MC;i++) revealed[i] = worlds[name][i] + gauss()*(d.tol/2);
+    estimates[name] = revealed;
+    const after = fitRate(margins(estimates, worlds, MC));
+    options.push({name, after, gain: after-current});
+  }
+  options.sort((a,b)=>b.gain-a.gain);
+  return {current, options, margins:baseMargins,
+          outcomes:{clean:clean/MC, tight:tight/MC, collide:collide/MC}};
+}
+function designFrom(estimates){
+  const comp = 1/(1+estimates.printer_scale_error);
+  return {inner:(estimates.pipe_diameter+0.5)*comp, jaw:(estimates.shelf_thickness+0.5)*comp,
+          hook:(estimates.shelf_lip_height+2.0)*comp, arm:(estimates.pipe_shelf_gap+6.0)*comp,
+          wall:3.0*comp};
+}
+function checkFit(design, trueObj){
+  const s = 1+trueObj.printer_scale_error;
+  const slack = {pipe_diameter:design.inner*s-trueObj.pipe_diameter,
+                 shelf_thickness:design.jaw*s-trueObj.shelf_thickness,
+                 shelf_lip_height:design.hook*s-trueObj.shelf_lip_height,
+                 pipe_shelf_gap:design.arm*s-trueObj.pipe_shelf_gap};
+  for(const n in CONSTRAINTS)
+    if(slack[n] < CONSTRAINTS[n].lo || slack[n] > CONSTRAINTS[n].hi) return false;
+  return design.wall*s >= 2.7;
+}
+
+function newObject(){
+  knowledge = {}; truth = {}; askedCount = 0; lastResult = null; prevHist = null;
+  for(const def of DIM_DEFS){
+    knowledge[def.name] = {low:def.low, high:def.high, measured:false, tol:def.tol, def};
+    const sigma = (def.high-def.low)/4;
+    truth[def.name] = Math.min(def.high, Math.max(def.low, (def.low+def.high)/2 + gauss()*sigma));
+  }
+  $("log").innerHTML = "";
+  addLog(t().logNew, "");
+  renderDims(); renderResult(null); setStep(0);
+}
+function setStep(active){
+  document.querySelectorAll(".wpill").forEach((el,i)=>{
+    el.classList.toggle("active", i===active);
+    el.classList.toggle("done", i<active);
+  });
+}
+function addLog(msg, cls){
+  const li = document.createElement("li"); if(cls) li.className = cls;
+  li.textContent = msg; $("log").prepend(li);
+}
+/* mini Gaussian belief curve for a dimension card */
+function gaussSVG(d, def, state){
+  const [sMin,sMax] = def.slider, W=300, H=38, base=H-4;
+  const x = v => ((v-sMin)/(sMax-sMin)*W).toFixed(1);
+  const sigma = Math.max((d.high-d.low)/4, (sMax-sMin)/400), mu = mid(d);
+  let pts = "";
+  for(let i=0;i<=60;i++){
+    const v = sMin + (sMax-sMin)*i/60;
+    const y = base - Math.exp(-((v-mu)**2)/(2*sigma*sigma))*(H-9);
+    pts += (i?"L":"M")+x(v)+" "+y.toFixed(1)+" ";
+  }
+  const color = state==="measured" ? "#059669" : state==="best" ? "#D97706" : "#1D4ED8";
+  const fill = state==="measured" ? "rgba(5,150,105,.16)" : state==="best"
+    ? "rgba(217,119,6,.18)" : "rgba(29,78,216,.14)";
+  return `<svg class="gauss" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+    <path d="${pts}L${W} ${base} L0 ${base} Z" fill="${fill}"/>
+    <path d="${pts}" fill="none" stroke="${color}" stroke-width="2.2"/>
+    <line x1="${x(d.low)}" y1="${base}" x2="${x(d.low)}" y2="${base-9}" stroke="${color}" stroke-width="2"/>
+    <line x1="${x(d.high)}" y1="${base}" x2="${x(d.high)}" y2="${base-9}" stroke="${color}" stroke-width="2"/>
+    <circle cx="${x(mu)}" cy="${(base-(H-9)).toFixed(1)}" r="3.2" fill="${color}"/></svg>`;
+}
+function renderDims(){
+  const box = $("dims"); box.innerHTML = "";
+  const bestName = lastResult && lastResult.options.length ? lastResult.options[0].name : null;
+  for(const def of DIM_DEFS){
+    const d = knowledge[def.name];
+    const [sMin,sMax,sStep] = def.slider;
+    const state = d.measured ? "measured" : bestName===def.name ? "best" : "photo";
+    const div = document.createElement("div");
+    div.className = "dim" + (d.measured?" measured":"") + (state==="best"?" best":"");
+    div.innerHTML = `
+      <div class="dim-head"><span class="dim-name">${t().dims[def.name]}</span>
+        <span class="badge ${state}">${t()[state]}</span></div>
+      ${gaussSVG(d, def, state)}
+      <div class="range-txt"><span>${t().range} <b>${def.fmt(d.low)}–${def.fmt(d.high)}</b></span>
+        <span>${t().estimate} <b>${def.fmt(mid(d))}</b></span></div>
+      <input type="range" min="${sMin}" max="${sMax}" step="${sStep}" value="${mid(d)}"
+             ${d.measured?"disabled":""} data-dim="${def.name}">`;
+    box.appendChild(div);
+  }
+  box.querySelectorAll("input[type=range]").forEach(inp=>{
+    inp.addEventListener("input", ()=>{
+      const d = knowledge[inp.dataset.dim], w = d.high-d.low, c = parseFloat(inp.value);
+      d.low = c-w/2; d.high = c+w/2; lastResult = null;
+      renderDims(); renderResult(null); setStep(0);
+    });
+  });
+  const pd = knowledge.pipe_diameter;
+  $("caliperTxt").textContent =
+    `${pd.low.toFixed(0)}–${pd.high.toFixed(0)} mm`;
+}
+function renderHistogram(result){
+  const box = $("histogram");
+  const W=320,H=150,padB=18,padT=8, bins=36, lo=-1.2, hi=0.7;
+  const binOf = m => Math.max(0, Math.min(bins-1, Math.floor((m-lo)/(hi-lo)*bins)));
+  const counts = new Array(bins).fill(0);
+  if(result) for(const m of result.margins) counts[binOf(m)]++;
+  const maxC = Math.max(...counts, ...(prevHist||[0]), 1);
+  const bw = W/bins, x0 = (0-lo)/(hi-lo)*W, xTight = (0.18-lo)/(hi-lo)*W;
+  let bars = "";
+  for(let i=0;i<bins;i++){
+    const cx = lo+(hi-lo)*(i+0.5)/bins;
+    const color = cx<0 ? "#DC2626" : cx<0.18 ? "#D97706" : "#059669";
+    const h = counts[i]/maxC*(H-padB-padT);
+    bars += `<rect x="${(i*bw+0.7).toFixed(1)}" y="${(H-padB-h).toFixed(1)}" width="${(bw-1.4).toFixed(1)}"
+      height="${h.toFixed(1)}" rx="2" fill="${color}" opacity=".88"/>`;
+  }
+  let ghost = "";
+  if(prevHist){
+    let pts = "";
+    for(let i=0;i<bins;i++){
+      const h = prevHist[i]/maxC*(H-padB-padT);
+      pts += (i?"L":"M")+((i+0.5)*bw).toFixed(1)+" "+(H-padB-h).toFixed(1)+" ";
+    }
+    ghost = `<path d="${pts}" fill="none" stroke="#64748B" stroke-width="2.2" stroke-dasharray="5 4"/>`;
+  }
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" aria-hidden="true">
+    <rect x="0" y="${padT}" width="${x0.toFixed(1)}" height="${H-padB-padT}" fill="#FEF2F2"/>
+    <rect x="${x0.toFixed(1)}" y="${padT}" width="${(xTight-x0).toFixed(1)}" height="${H-padB-padT}" fill="#FFFBEB"/>
+    <rect x="${xTight.toFixed(1)}" y="${padT}" width="${(W-xTight).toFixed(1)}" height="${H-padB-padT}" fill="#ECFDF5"/>
+    ${bars}${ghost}
+    <line x1="${x0.toFixed(1)}" y1="${padT}" x2="${x0.toFixed(1)}" y2="${H-padB}" stroke="#16233B" stroke-width="1.6"/>
+    <text x="${x0.toFixed(1)}" y="${H-4}" text-anchor="middle" font-size="10.5" font-weight="800"
+      fill="#16233B" font-family="JetBrains Mono,Consolas,monospace">0</text>
+    <text x="6" y="${H-4}" font-size="10" fill="#94A3B8" font-family="JetBrains Mono,Consolas,monospace">−</text>
+    <text x="${W-12}" y="${H-4}" font-size="10" fill="#94A3B8" font-family="JetBrains Mono,Consolas,monospace">+</text>
+  </svg>`;
+  return counts;
+}
+function renderTornado(result){
+  const box = $("tornado"); box.innerHTML = "";
+  if(!result || !result.options.length) return;
+  const maxGain = Math.max(...result.options.map(o=>Math.abs(o.gain)), 0.01);
+  const colors = ["#D97706","#1D4ED8","#0284C7","#0D9488","#059669"];
+  result.options.forEach((o,i)=>{
+    const row = document.createElement("div"); row.className = "tor-row";
+    const w = Math.abs(o.gain)/maxGain*50;
+    const pos = o.gain >= 0;
+    row.innerHTML = `<span class="tor-name">${t().dims[o.name]}</span>
+      <div class="tor-track"><div class="tor-fill" style="background:${colors[i%colors.length]}"></div></div>
+      <span class="tor-val">${pos?"+":"−"}${pct(Math.abs(o.gain))}</span>`;
+    box.appendChild(row);
+    requestAnimationFrame(()=>{
+      const f = row.querySelector(".tor-fill");
+      if(document.documentElement.dir === "rtl"){
+        if(pos){ f.style.right = "50%"; } else { f.style.right = (50-w)+"%"; }
+      } else {
+        if(pos){ f.style.left = "50%"; } else { f.style.left = (50-w)+"%"; }
+      }
+      f.style.width = w+"%";
+    });
+  });
+}
+function renderResult(result){
+  const threshold = parseInt($("threshold").value,10)/100;
+  const verdict = $("verdict"), upside = $("upside"), ghost = $("ghostArc");
+  if(!result){
+    $("gaugeNum").textContent = "—";
+    $("gaugeArc").style.strokeDashoffset = ARC;
+    ghost.style.opacity = 0; upside.style.display = "none";
+    verdict.className = "verdict"; verdict.textContent = t().verdictStart;
+    $("nextWhat").textContent = t().nextNone;
+    $("nextWhy").textContent = t().nextWhyStart;
+    $("btnMeasure").disabled = true;
+    $("oClean").textContent = $("oTight").textContent = $("oCollide").textContent = "—";
+    renderHistogram(null); renderTornado(null);
+    return;
+  }
+  const p = result.current;
+  $("gaugeArc").style.strokeDashoffset = (ARC*(1-p)).toFixed(1);
+  animateNum(p);
+  $("oClean").textContent = pct(result.outcomes.clean);
+  $("oTight").textContent = pct(result.outcomes.tight);
+  $("oCollide").textContent = pct(result.outcomes.collide);
+  if(p >= threshold){ verdict.className="verdict good"; verdict.textContent=t().verdictGood(pct(p)); }
+  else if(p >= 0.5){ verdict.className="verdict"; verdict.textContent=t().verdictMid(pct(p)); }
+  else { verdict.className="verdict bad"; verdict.textContent=t().verdictLow(pct(p)); }
+  if(result.options.length && p < threshold){
+    const best = result.options[0];
+    /* ghost arc = projected probability after the recommended measurement */
+    const proj = Math.min(Math.max(best.after, p), 1);
+    const pt = q => { const a = Math.PI*(1-q);
+      return (150+122*Math.cos(a)).toFixed(1)+" "+(150-122*Math.sin(a)).toFixed(1); };
+    ghost.setAttribute("d", `M ${pt(p)} A 122 122 0 0 1 ${pt(proj)}`);
+    ghost.setAttribute("stroke-dasharray", "3 9");
+    ghost.setAttribute("stroke-dashoffset", "0");
+    ghost.style.opacity = proj > p + 0.005 ? 1 : 0;
+    upside.innerHTML = t().upside(pct(Math.max(best.gain,0)), pct(best.after));
+    upside.style.display = "block";
+    $("nextWhat").textContent = t().dims[best.name];
+    $("nextWhy").textContent = t().nextWhy("+"+pct(Math.max(best.gain,0)), pct(best.after));
+    $("btnMeasure").disabled = false;
+  } else {
+    ghost.style.opacity = 0; upside.style.display = "none";
+    $("nextWhat").textContent = t().nextDone;
+    $("nextWhy").textContent = t().nextDoneWhy;
+    $("btnMeasure").disabled = true;
+  }
+  renderTornado(result);
+}
+function animateNum(p){
+  const el = $("gaugeNum"), start = performance.now(), dur = 950;
+  function frame(now){
+    const k = Math.min((now-start)/dur, 1);
+    el.textContent = pct(p*(1-Math.pow(1-k,3)));
+    if(k<1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+function runSimulation(logIt){
+  setStep(1);
+  if(lastResult) prevHist = renderHistogram(lastResult);
+  lastResult = simulate();
+  renderDims(); renderResult(lastResult);
+  renderHistogram(lastResult);
+  const threshold = parseInt($("threshold").value,10)/100;
+  setStep(lastResult.current >= threshold ? 4 : 2);
+  if(logIt){
+    addLog(t().logSim(pct(lastResult.current), MC.toLocaleString()), "");
+    if(lastResult.options.length && lastResult.current < threshold)
+      addLog(t().logAsk(t().dims[lastResult.options[0].name],
+             "+"+pct(Math.max(lastResult.options[0].gain,0))), "warn");
+  }
+}
+$("btnSim").addEventListener("click", ()=>runSimulation(true));
+$("btnMeasure").addEventListener("click", ()=>{
+  if(!lastResult || !lastResult.options.length) return;
+  const name = lastResult.options[0].name, d = knowledge[name];
+  setStep(3);
+  d.low = truth[name]-d.tol; d.high = truth[name]+d.tol; d.measured = true;
+  askedCount++;
+  addLog(t().logMeasured(t().dims[name], d.def.fmt(truth[name])), "ok");
+  runSimulation(true);
+});
+$("btnPrint").addEventListener("click", ()=>{
+  if(!lastResult) runSimulation(false);
+  const p = lastResult.current;
+  if(p < 0.5 && askedCount === 0){ addLog(t().logDecline(pct(p)), "fail"); return; }
+  const estimates = {}; for(const n of NAMES) estimates[n] = mid(knowledge[n]);
+  const fits = checkFit(designFrom(estimates), truth);
+  setStep(4);
+  addLog(fits ? t().logPrintOk(pct(p)) : t().logPrintFail(pct(p)), fits?"ok":"fail");
+});
+$("btnNew").addEventListener("click", newObject);
+$("threshold").addEventListener("input", e=>{
+  $("thresholdVal").textContent = e.target.value+"%";
+  if(lastResult){ renderResult(lastResult); renderHistogram(lastResult); }
+});
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = (lang==="ur"||lang==="ar") ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    el.textContent = t()[el.dataset.i18n] || "";
+  });
+  $("lang").value = lang;
+  renderDims(); renderResult(lastResult);
+  if(lastResult) renderHistogram(lastResult);
+}
+$("lang").addEventListener("change", e=>{
+  lang = e.target.value;
+  localStorage.setItem("fitproof-lang", lang);
+  applyLang();
+});
+newObject();
+applyLang();
+</script>
+</body>
+</html>
